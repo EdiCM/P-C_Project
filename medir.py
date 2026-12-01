@@ -151,10 +151,10 @@ def hacer_resumen(filas):
 # permite agregar las repeticiones, tamaños y workers desde la terminal, por defecto son 3 repeticiones con tamaños 5, 10, 25 y 50 y workers 1, 2, 4 y 8
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("-Repeticiones", type=int, default=3)
-    parser.add_argument("-Tamanos", type=int, nargs="+",
+    parser.add_argument("--repeticiones", type=int, default=3)
+    parser.add_argument("--tamanos", type=int, nargs="+",
                         default=[5, 10, 25, 50])
-    parser.add_argument("-Workers", type=int, nargs="+",
+    parser.add_argument("--workers", type=int, nargs="+",
                         default=[1, 2, 4, 8])
     args = parser.parse_args()
 
