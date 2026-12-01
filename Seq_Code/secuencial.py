@@ -1,10 +1,9 @@
-
+import csv
 import time
 import sys
 import argparse
 from pathlib import Path
 
-# Importar los filtros desde Filters_Code
 RAIZ = Path(__file__).resolve().parent.parent
 
 sys.path.insert(0, str(RAIZ / "Filters_Code"))
@@ -54,6 +53,15 @@ def secuencial(carpeta_entrada, carpeta_salida, cantidad):
     print(f"Filtros aplicados: {terminadas * 3}")
     print(f"Tiempo total: {tiempo_total:.4f} s")
     print(f"Fotos por segundo: {fotos_segundo:.4f}")
+
+    archivo_csv = RAIZ / "tiempos_secuencial.csv"
+    nuevo = not archivo_csv.exists()
+
+    with open(archivo_csv, "a", newline="") as f:
+        escritor = csv.writer(f)
+        if nuevo:
+            escritor.writerow(["version", "fotos", "workers", "tiempo"])
+        escritor.writerow(["secuencial", total, 1, round(tiempo_total, 4)])
 
 
 if __name__ == "__main__":
