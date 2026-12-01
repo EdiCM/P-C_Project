@@ -8,27 +8,27 @@ import argparse
 import statistics
 import subprocess
 from pathlib import Path
-
+# librerias para variables de entorno, borrar carpetas, promedio y desviacion, correr otros programas, guardar datos o leer terminales, entre otros
 RAIZ = Path(__file__).resolve().parent
-
+# la carpeta donde esta medir.py para armar todas las rutas desde ahi
 DATASETS = {
     5: "5_Pictures_DataSet",
     10: "10_Pictures_DataSet",
     25: "25_Pictures_DataSet",
     50: "50_PicturesDataSet"
 }
-
+# relaciona cada cantidad de fotos con su carpeta.
 SECUENCIAL = RAIZ / "Seq_Code" / "secuencial.py"
 PARALELO = RAIZ / "Par_Code" / "paralelo.py"
 BASE_SALIDA = RAIZ / "Resultados" / "Medicion"
 ARCHIVO_MEDICIONES = RAIZ / "mediciones.csv"
 ARCHIVO_RESUMEN = RAIZ / "resumen.csv"
 PATRON = re.compile(r"Tiempo total:\s*([\d.]+)\s*s")
-
-
+# la ruta de los dos programas, donde se guardan las fotos y los archivos de tiempos.
+# PATRON busca en lo que imprime cada programa el texto, y de ahi saca el numero.
 def leer_mediciones():
     filas = []
-
+# lee mediciones.csv y devuelve las corridas que ya estan guardadas con numeros convertidos
     if ARCHIVO_MEDICIONES.exists():
         with open(ARCHIVO_MEDICIONES, newline="") as f:
             for fila in csv.DictReader(f):
@@ -53,7 +53,7 @@ def guardar_medicion(version, fotos, workers, corrida, tiempo):
                                "corrida", "tiempo"])
         escritor.writerow([version, fotos, workers, corrida, tiempo])
 
-
+# se arma el comando paralelo o secuencial, se empieza limpio y se corre el programa capturando lo impreso, si falla regresa con error y si no saca el tiempo con el PATRON
 def correr(version, fotos, workers):
     entrada = RAIZ / "Testing_DataSet" / DATASETS[fotos]
 
@@ -90,7 +90,7 @@ def correr(version, fotos, workers):
 
     return float(coincidencia.group(1)), ""
 
-
+# se agrupan las corridas por version, fotos y workers. Se toma el promedio secuencial como tiempo base, calculando promedio y desviacion estandar/fotos por segundo. El speedup y eficiencia son calculados y se guardan en resumen.csv
 def hacer_resumen(filas):
     grupos = {}
 
@@ -103,10 +103,10 @@ def hacer_resumen(filas):
     for (version, fotos, workers), tiempos in grupos.items():
         if version == "secuencial":
             base_secuencial[fotos] = statistics.mean(tiempos)
-
+# ordena la tabla por numero de fotos con la secuencial primero y luego los workers de menor a mayor
     claves = sorted(grupos, key=lambda k: (k[1], k[0] != "secuencial", k[2]))
 
-    print("\n===== RESUMEN =====")
+    print("\nResumen de testeo")
     print(f"{'version':<11}{'fotos':>6}{'workers':>8}"
           f"{'prom (s)':>10}{'speedup':>9}{'efic.':>8}")
 
@@ -148,13 +148,13 @@ def hacer_resumen(filas):
 
     print(f"\nGuardado en {ARCHIVO_RESUMEN.name}")
 
-
+# permite agregar las repeticiones, tamaños y workers desde la terminal, por defecto son 3 repeticiones con tamaños 5, 10, 25 y 50 y workers 1, 2, 4 y 8
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--repeticiones", type=int, default=3)
-    parser.add_argument("--tamanos", type=int, nargs="+",
+    parser.add_argument("-Repeticiones", type=int, default=3)
+    parser.add_argument("-Tamanos", type=int, nargs="+",
                         default=[5, 10, 25, 50])
-    parser.add_argument("--workers", type=int, nargs="+",
+    parser.add_argument("-Workers", type=int, nargs="+",
                         default=[1, 2, 4, 8])
     args = parser.parse_args()
 
@@ -167,7 +167,7 @@ def main():
             sys.exit(f"Tamano no disponible: {fotos}")
         if not (RAIZ / "Testing_DataSet" / DATASETS[fotos]).is_dir():
             sys.exit(f"No se encontro la carpeta de {fotos} fotos")
-
+# la lista de todas las corridas, esta ordenada por repeticion
     combos = []
 
     for corrida in range(1, args.repeticiones + 1):
@@ -175,7 +175,7 @@ def main():
             combos.append(("secuencial", fotos, 1, corrida))
             for w in args.workers:
                 combos.append(("paralelo", fotos, w, corrida))
-
+# las corridas que ya estan en mediciones.csv
     hechas = {(f["version"], f["fotos"], f["workers"], f["corrida"])
               for f in leer_mediciones()}
 
@@ -185,7 +185,7 @@ def main():
     print(f"Corridas totales: {total}  |  pendientes: {pendientes}\n")
 
     inicio = time.time()
-
+# salta las que ya estan hechas, muestra cual va, se corre y se guarda el tiempo
     try:
         for numero, combo in enumerate(combos, start=1):
             if combo in hechas:
@@ -210,12 +210,12 @@ def main():
 
             guardar_medicion(version, fotos, workers, corrida, tiempo)
             print(f"{tiempo:.2f} s")
-
+# se puede interrumpir con Ctrl+C, lo medido queda guardado 
     except KeyboardInterrupt:
         print("\nInterrumpido. Lo medido hasta ahora quedo en mediciones.csv.")
 
     filas = leer_mediciones()
-
+# genera el resumen y muestra cuantos minutos tardo cada sesion
     if filas:
         hacer_resumen(filas)
 
