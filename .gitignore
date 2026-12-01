@@ -2,3 +2,5 @@ Resultados/
 __pycache__/
 *.pyc
 .venv/
+tiempos_secuencial.csv
+tiempos_paralelo.csv
