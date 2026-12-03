@@ -7,7 +7,7 @@ from threading import Thread, Event
 from multiprocessing import Process, Queue, Value, Lock
 
 RAIZ = Path(__file__).resolve().parent.parent
-# igual que en la secuencial, se sube al nivel de FiltersCode
+# igual que en la secuencial, se sube al nivel de Filters_Code
 sys.path.insert(0, str(RAIZ / "Filters_Code"))
 
 from filtros import procesar_imagen
@@ -108,7 +108,7 @@ def paralelo(carpeta_entrada, carpeta_salida, cantidad, num_workers):
 
     archivo_csv = RAIZ / "tiempos_paralelo.csv"
     nuevo = not archivo_csv.exists()
-# guarda el tiempo en tiempos_paralelos.csv con las mismas columnas del secuencial
+# guarda el tiempo en tiempos_paralelo.csv con las mismas columnas del secuencial
     with open(archivo_csv, "a", newline="") as f:
         escritor = csv.writer(f)
         if nuevo:
