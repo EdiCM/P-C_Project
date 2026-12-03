@@ -71,7 +71,7 @@ def procesar_imagen(ruta_imagen, carpeta_salida):
 
     carpeta_salida.mkdir(parents=True, exist_ok=True)
 
-    nombre = ruta_imagen.name
+    nombre = ruta_imagen.stem
 
     with Image.open(ruta_imagen) as original:
         imagen = original.convert("RGB")
